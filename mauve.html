@@ -1,10 +1,10 @@
 <!----------------------------------------------------
 
     TUMBLR THEME: Mauve - © Flipse / @mournstera
-    - Version 1.7.5
+    - Version 1.7.6
     
     RELEASED:   02 August 2023
-    UPDATED:    05 April 2025
+    UPDATED:    05 December 2026
     
     CREDITS:            mournstera.tumblr.com/credit
     TERMS OF USE:       mournstera.tumblr.com/themes
@@ -805,9 +805,6 @@ figure:is(:not(:last-of-type)) {
 }
 article img {
 	display: block;
-}
-article iframe,
-article img {
     max-width: 100%;
     height: auto;
 }
@@ -1094,6 +1091,7 @@ a.more_notes_link {
     font-size: calc(var(--font-size) + 3px)!important;
     font-weight: 700!important;
 }
+
 .poll-post a.poll-row {
     color: rgba(var(--c-text)) !important;
     line-height: inherit !important;
@@ -1101,12 +1099,15 @@ a.more_notes_link {
     border-radius: var(--round1) !important;
     padding: 8px var(--gap1) !important;
     font-weight: 500 !important;
-    margin: var(--gap1) var(--gap3)!important;
+    margin: var(--gap1) 0!important;
     border: 1px solid rgba(var(--c-border));
-    background-color: rgba(var(--c-bg1)) !important;
+    background-color: rgba(var(--c-bg2)) !important;
     width: auto!important;
     text-align: center!important;
     min-height: auto!important;
+}
+.question a.poll-row {
+    background-color: rgba(var(--c-bg1)) !important;
 }
 .poll-post a.poll-row:hover {
     color: rgba(var(--c-acc1))!important;
@@ -1117,30 +1118,43 @@ a.poll-row p {
 .poll-post .poll-see-results {
     margin-top: 0;
 }
-/* -------------------------------------  video /audio responsiveness */
-article iframe:not(iframe.bandcamp_audio_player,.spotify_audio_player, iframe.soundcloud_audio_player, iframe.tumblr_audio_player) {
-    max-width: 100%;
-    aspect-ratio: 16/9;
-    height: auto;
+/* -------------------------------------  videoresponsiveness */
+.tumblr_video_container.made-responsive {
+    position: relative;
+    overflow: hidden;
 }
-iframe.soundcloud_audio_player,
-.tumblr_video_container {
-    width: 100%!important;
-    height: auto!important;
+
+.tumblr_video_container.made-responsive iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
 }
+
+
 figure iframe.spotify_audio_player,
 iframe.spotify_audio_player {
     max-height: 90px;
     width: 100%;
 }
+
+article iframe[src*='vimeo'],
+article iframe[src*='youtube'] {
+    max-width: 100%;
+    aspect-ratio: 16/9;
+    height: auto;
+}
+
 article iframe[src*='soundcloud'] {
     max-height: 130px;
     width: 100%;
 }
+
 figure iframe.bandcamp_audio_player {
     max-height: 120px;
     width: 100%;
 }
+
 iframe.tumblr_audio_player {
     max-height: 85px;
     width: 100%;
@@ -1339,12 +1353,11 @@ div.npf-link-block .title {
     overflow-wrap: anywhere;
     text-overflow: ellipsis;
     font-weight: 500;
-    padding: var(--gap2) var(--gap2) 0;
+    padding: var(--gap2)!important;
 }
 div.npf-link-block .poster .title {
     color: #fff;
     font-weight: 400;
-    padding: var(--gap3);
     position: absolute;
     text-align: center;
 }
@@ -1352,6 +1365,7 @@ div.npf-link-block .bottom {
     color: inherit;
     line-height: var(--line-height);
     padding: var(--gap2);
+    border-top: 1px solid rgb(var(--c-bg1));
 }
 div.npf-link-block .bottom .description {
     color: inherit;
@@ -1820,6 +1834,7 @@ button.sb-close {
             {/block:link}
     
             {block:Video}
+                <!-- legacy vid -->
                 <div class="video">
                     {Video-700}
                 </div>
@@ -2104,6 +2119,38 @@ button.sb-close {
 <script src="https://cdn.jsdelivr.net/npm/tippy.js@6.3.7/dist/tippy.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
 <script src="https://static.tumblr.com/diajl5m/mobsquso5/unify_audio.js"></script>
+
+<script>
+(function () {
+    'use strict';
+
+    document.querySelectorAll('.tumblr_video_container').forEach((wrapper) => {
+        const iframe = wrapper.querySelector('iframe');
+        if (!iframe) return;
+
+        const w = parseInt(iframe.getAttribute('width'), 10);
+        const h = parseInt(iframe.getAttribute('height'), 10);
+        if (!w || !h) return;
+
+        wrapper.classList.add('made-responsive');
+        wrapper.style.removeProperty('width');
+        wrapper.style.removeProperty('height');
+        wrapper.style.maxWidth = w + 'px';
+        wrapper.style.aspectRatio = `${ w } / ${ h }`;
+
+        iframe.style.width = w + 'px';
+        iframe.style.height = h + 'px';
+
+        const fit = () => {
+            iframe.style.transform = `scale(${wrapper.clientWidth / w})`;
+        };
+        fit();
+        new ResizeObserver(fit).observe(wrapper);
+    });
+})();
+
+</script>
+
 <script>
 
 $(document).ready(function () {
