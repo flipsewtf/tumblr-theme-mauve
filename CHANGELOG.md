@@ -3,6 +3,7 @@
 ## 1.7.6 (05 December 2026)
 
 - moved to its own repo.
+- fix: make legacy video responsive again
 
 ## 1.7.5 (5 April 2025)
 
